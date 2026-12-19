@@ -61,6 +61,7 @@ private:
 	void switchTranslation(not_null<HistoryItem*> item, LanguageId id);
 	void resetProvider();
 	void invalidateTranslations();
+	void refreshTranslations();
 
 	const not_null<History*> _history;
 	std::unique_ptr<Ui::TranslateProvider> _provider;

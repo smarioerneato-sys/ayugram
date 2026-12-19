@@ -367,6 +367,43 @@ void BuildTranslator(SectionBuilder &builder, AyuSectionBuilder &ayu) {
 				return IsOpenAiProvider(provider);
 			}),
 	});
+
+	const auto displayModeOptions = std::vector{
+		u"\u539f\u6587 + \u8bd1\u6587\uff08\u53cc\u8bed\u5bf9\u7167\uff09"_q,
+		u"\u4ec5\u663e\u793a\u8bd1\u6587"_q,
+	};
+	auto currentDisplayMode = settings->translationDisplayModeValue()
+		| rpl::map([=](TranslationDisplayMode val) {
+			return OptionAt(displayModeOptions, static_cast<int>(val));
+		});
+	builder.addButton({
+		.id = u"ayu/translationDisplayMode"_q,
+		.title = rpl::single(u"\u7ffb\u8bd1\u663e\u793a\u6a21\u5f0f"_q),
+		.st = &st::settingsButtonNoIcon,
+		.label = std::move(currentDisplayMode),
+		.onClick = [=] {
+			controller->show(Box([=](not_null<Ui::GenericBox*> box) {
+				const auto save = [=](int index) {
+					AyuSettings::getInstance().setTranslationDisplayMode(
+						static_cast<TranslationDisplayMode>(index));
+				};
+				SingleChoiceBox(box, {
+					.title = rpl::single(u"\u7ffb\u8bd1\u663e\u793a\u6a21\u5f0f"_q),
+					.options = displayModeOptions,
+					.initialSelection = static_cast<int>(
+						settings->translationDisplayMode()),
+					.callback = save,
+				});
+			}));
+		},
+	});
+
+	ayu.addSettingToggle({
+		.id = u"ayu/showTranslationProviderLabel"_q,
+		.title = rpl::single(u"\u663e\u793a\u7ffb\u8bd1\u5f15\u64ce\u6807\u7b7e"_q),
+		.getter = &AyuSettings::showTranslationProviderLabel,
+		.setter = &AyuSettings::setShowTranslationProviderLabel,
+	});
 }
 
 void BuildShowPeerId(SectionBuilder &builder) {

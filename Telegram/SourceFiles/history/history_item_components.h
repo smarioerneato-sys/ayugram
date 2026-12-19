@@ -449,6 +449,10 @@ private:
 struct HistoryMessageTranslation
 : RuntimeComponent<HistoryMessageTranslation, HistoryItem> {
 	TextWithEntities text;
+	mutable TextWithEntities displayText;
+	mutable int displayMode = -1;
+	mutable bool displayProviderLabel = false;
+	mutable int displayProvider = -1;
 	std::shared_ptr<const Iv::RichPage> richPage;
 	LanguageId to;
 	bool requested = false;

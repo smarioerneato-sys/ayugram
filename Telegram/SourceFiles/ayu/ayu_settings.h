@@ -53,6 +53,11 @@ enum class TranslationProvider {
 	OpenAI = 5,
 };
 
+enum class TranslationDisplayMode {
+	Bilingual = 0,
+	TranslationOnly = 1,
+};
+
 enum class SendWithoutSoundOption {
 	Never = 0,
 	InGhostMode = 1,
@@ -97,6 +102,11 @@ NLOHMANN_JSON_SERIALIZE_ENUM(TranslationProvider, {
 	{TranslationProvider::Native, "native"},
 	{TranslationProvider::Microsoft, "microsoft"},
 	{TranslationProvider::OpenAI, "openai"},
+})
+
+NLOHMANN_JSON_SERIALIZE_ENUM(TranslationDisplayMode, {
+	{TranslationDisplayMode::Bilingual, 0},
+	{TranslationDisplayMode::TranslationOnly, 1},
 })
 
 NLOHMANN_JSON_SERIALIZE_ENUM(SendWithoutSoundOption, {
@@ -453,6 +463,8 @@ public:
 	[[nodiscard]] bool voiceConfirmation() const { return _voiceConfirmation.current(); }
 	[[nodiscard]] bool roundConfirmation() const { return _roundConfirmation.current(); }
 	[[nodiscard]] TranslationProvider translationProvider() const { return _translationProvider.current(); }
+	[[nodiscard]] TranslationDisplayMode translationDisplayMode() const { return _translationDisplayMode.current(); }
+	[[nodiscard]] bool showTranslationProviderLabel() const { return _showTranslationProviderLabel.current(); }
 	[[nodiscard]] bool adaptiveCoverColor() const { return _adaptiveCoverColor.current(); }
 	[[nodiscard]] bool fetchMissingMusicCovers() const { return _fetchMissingMusicCovers.current(); }
 	[[nodiscard]] bool sendUsageStatistics() const { return _sendUsageStatistics.current(); }
@@ -559,6 +571,8 @@ public:
 	void setVoiceConfirmation(bool val);
 	void setRoundConfirmation(bool val);
 	void setTranslationProvider(TranslationProvider val);
+	void setTranslationDisplayMode(TranslationDisplayMode val);
+	void setShowTranslationProviderLabel(bool val);
 	void setAdaptiveCoverColor(bool val);
 	void setFetchMissingMusicCovers(bool val);
 	void setSendUsageStatistics(bool val);
@@ -746,6 +760,10 @@ public:
 	[[nodiscard]] rpl::producer<bool> roundConfirmationChanges() const { return _roundConfirmation.changes(); }
 	[[nodiscard]] rpl::producer<TranslationProvider> translationProviderValue() const { return _translationProvider.value(); }
 	[[nodiscard]] rpl::producer<TranslationProvider> translationProviderChanges() const { return _translationProvider.changes(); }
+	[[nodiscard]] rpl::producer<TranslationDisplayMode> translationDisplayModeValue() const { return _translationDisplayMode.value(); }
+	[[nodiscard]] rpl::producer<TranslationDisplayMode> translationDisplayModeChanges() const { return _translationDisplayMode.changes(); }
+	[[nodiscard]] rpl::producer<bool> showTranslationProviderLabelValue() const { return _showTranslationProviderLabel.value(); }
+	[[nodiscard]] rpl::producer<bool> showTranslationProviderLabelChanges() const { return _showTranslationProviderLabel.changes(); }
 	[[nodiscard]] rpl::producer<bool> adaptiveCoverColorValue() const { return _adaptiveCoverColor.value(); }
 	[[nodiscard]] rpl::producer<bool> adaptiveCoverColorChanges() const { return _adaptiveCoverColor.changes(); }
 	[[nodiscard]] rpl::producer<bool> fetchMissingMusicCoversValue() const { return _fetchMissingMusicCovers.value(); }
@@ -859,6 +877,8 @@ private:
 	rpl::variable<bool> _voiceConfirmation = false;
 	rpl::variable<bool> _roundConfirmation = false;
 	rpl::variable<TranslationProvider> _translationProvider = TranslationProvider::Telegram;
+	rpl::variable<TranslationDisplayMode> _translationDisplayMode = TranslationDisplayMode::Bilingual;
+	rpl::variable<bool> _showTranslationProviderLabel = true;
 	rpl::variable<bool> _adaptiveCoverColor = true;
 	rpl::variable<bool> _fetchMissingMusicCovers = false;
 	rpl::variable<bool> _sendUsageStatistics = true;

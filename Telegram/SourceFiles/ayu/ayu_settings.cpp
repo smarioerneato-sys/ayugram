@@ -776,6 +776,10 @@ void AyuSettings::validate() {
 		_translationProvider,
 		defaults._translationProvider,
 		static_cast<int>(TranslationProvider::OpenAI));
+	validateEnum(
+		_translationDisplayMode,
+		defaults._translationDisplayMode,
+		static_cast<int>(TranslationDisplayMode::TranslationOnly));
 	if ((_translationProvider.current() == TranslationProvider::Native)
 		&& !Platform::IsTranslateProviderAvailable()) {
 		_translationProvider = defaults._translationProvider.current();
@@ -1344,6 +1348,18 @@ void AyuSettings::setTranslationProvider(TranslationProvider val) {
 	save();
 }
 
+void AyuSettings::setTranslationDisplayMode(TranslationDisplayMode val) {
+	if (_translationDisplayMode.current() == val) return;
+	_translationDisplayMode = val;
+	save();
+}
+
+void AyuSettings::setShowTranslationProviderLabel(bool val) {
+	if (_showTranslationProviderLabel.current() == val) return;
+	_showTranslationProviderLabel = val;
+	save();
+}
+
 void AyuSettings::setAdaptiveCoverColor(bool val) {
 	if (_adaptiveCoverColor.current() == val) return;
 	_adaptiveCoverColor = val;
@@ -1556,6 +1572,8 @@ void to_json(nlohmann::json &j, const AyuSettings &s) {
 		{"voiceConfirmation", s._voiceConfirmation.current()},
 		{"roundConfirmation", s._roundConfirmation.current()},
 		{"translationProvider", s._translationProvider.current()},
+		{"translationDisplayMode", s._translationDisplayMode.current()},
+		{"showTranslationProviderLabel", s._showTranslationProviderLabel.current()},
 		{"openAiTranslationSettings", s._openAiTranslationSettings},
 		{"adaptiveCoverColor", s._adaptiveCoverColor.current()},
 		{"fetchMissingMusicCovers", s._fetchMissingMusicCovers.current()},
@@ -1691,6 +1709,8 @@ void from_json(const nlohmann::json &j, AyuSettings &s) {
 	s._voiceConfirmation = ValueOr(j, "voiceConfirmation", defaults._voiceConfirmation.current());
 	s._roundConfirmation = ValueOr(j, "roundConfirmation", defaults._roundConfirmation.current());
 	s._translationProvider = ValueOr(j, "translationProvider", defaults._translationProvider.current());
+	s._translationDisplayMode = ValueOr(j, "translationDisplayMode", defaults._translationDisplayMode.current());
+	s._showTranslationProviderLabel = ValueOr(j, "showTranslationProviderLabel", defaults._showTranslationProviderLabel.current());
 	if (j.contains("openAiTranslationSettings") && j["openAiTranslationSettings"].is_object()) {
 		j["openAiTranslationSettings"].get_to(s._openAiTranslationSettings);
 	}

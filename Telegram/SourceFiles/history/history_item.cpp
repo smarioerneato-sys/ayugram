@@ -3822,6 +3822,8 @@ bool HistoryItem::translationShowRequiresRequest(LanguageId to) {
 		translation->requested = true;
 		translation->failed = false;
 		translation->text = {};
+		translation->displayText = {};
+		translation->displayMode = -1;
 		translation->richPage = nullptr;
 		return true;
 	} else {
@@ -3865,6 +3867,8 @@ void HistoryItem::translationDone(
 			translation->failed = true;
 		} else {
 			translation->text = std::move(result);
+			translation->displayText = {};
+			translation->displayMode = -1;
 			translation->richPage = std::move(page);
 			if (_history->translatedTo() == to) {
 				translationToggle(translation, true);
@@ -4295,7 +4299,58 @@ const TextWithEntities &HistoryItem::translatedText() const {
 		; translation
 		&& translation->used
 		&& (translation->to == history()->translatedTo())) {
-		return translation->text;
+		const auto &settings = AyuSettings::getInstance();
+		const auto mode = settings.translationDisplayMode();
+		const auto showLabel = settings.showTranslationProviderLabel();
+		const auto provider = settings.translationProvider();
+		const auto modeInt = static_cast<int>(mode);
+		const auto providerInt = static_cast<int>(provider);
+		if (mode == TranslationDisplayMode::TranslationOnly && !showLabel) {
+			return translation->text;
+		}
+		if (translation->displayMode != modeInt
+			|| translation->displayProviderLabel != showLabel
+			|| translation->displayProvider != providerInt) {
+			const auto &orig = originalText();
+			const auto &trans = translation->text;
+			const auto providerTag = [&]() -> QString {
+				if (!showLabel) {
+					return {};
+				}
+				switch (provider) {
+				case TranslationProvider::Google: return u"[Google]"_q;
+				case TranslationProvider::Yandex: return u"[Yandex]"_q;
+				case TranslationProvider::Microsoft: return u"[Microsoft]"_q;
+				case TranslationProvider::OpenAI: return u"[OpenAI]"_q;
+				case TranslationProvider::Telegram: return u"[Telegram]"_q;
+				case TranslationProvider::Native: return u"[Native]"_q;
+				}
+				return {};
+			}();
+			auto composed = TextWithEntities();
+			const auto sameText = !orig.empty()
+				&& (orig.text.trimmed() == trans.text.trimmed());
+			if (mode == TranslationDisplayMode::Bilingual
+				&& !orig.empty()
+				&& !sameText) {
+				composed = orig;
+				composed.append(u"\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n"_q);
+				if (!providerTag.isEmpty()) {
+					composed.append(tr::italic(providerTag + u" "_q));
+				}
+				composed.append(trans);
+			} else {
+				if (!providerTag.isEmpty()) {
+					composed.append(tr::italic(providerTag + u" "_q));
+				}
+				composed.append(trans);
+			}
+			translation->displayText = std::move(composed);
+			translation->displayMode = modeInt;
+			translation->displayProviderLabel = showLabel;
+			translation->displayProvider = providerInt;
+		}
+		return translation->displayText;
 	} else {
 		return originalText();
 	}
